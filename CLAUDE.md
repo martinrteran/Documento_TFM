@@ -44,12 +44,10 @@ The file-name numbers do **not** match the chapter numbers, because `fundamentos
 
 - **Citations:** use `\citep{...}` for parenthetical citations and `\citet{...}` for narrative ones. Never use bare `\cite`. Keys follow the `authorYEARfirstword` pattern, for example `hu2020deep` or `sivashangaran2023deep`.
 - **Bibliography:** only `bibliografia.bib` is active. It is split into commented blocks:
-  1. Template entries.
-  2. Real articles.
-  3. Aliases named after PDF files, for example `state_art_RL.pdf`, kept for old citations in `fundamentos_teoricos.tex`.
-  4. `@misc` entries for code files, for example `agent.py` or `rewards.py`, so the text can cite a specific implementation file.
+  1. Scientific articles cited in the chapters (subgrouped: general, tutors' papers, RL algorithms, memory networks).
+  2. `@misc` entries for code files, for example `robot.py`, so the text can cite a specific implementation file.
 
-  Add new papers to block 2. Never invent bibliographic data: check it against the source.
+  It holds only entries cited by compiled files (unused template/alias entries were removed; they survive in git history and in the `bibliografia` branch). Add new papers to block 1 using the common field layout (`@article`: author, title, journal, volume, number, pages, year, doi; no publisher/ISSN/URL when there is a DOI; arXiv preprints as `@misc` with `eprint`, `archivePrefix`, `howpublished = {arXiv:...}`), and protect acronyms in titles with braces (`{AGV}`) because `unsrtnat` lowercases them. Never invent bibliographic data: check it against the source (Crossref for DOIs).
 - **Cross-references:** use the custom macros `\fig{fig:x}`, which prints "la figura N", and `\eq{eq:x}`, which prints "la ecuación (N)". Elsewhere use `Figura~\ref{}`, `Capítulo~\ref{}` and so on.
 - **Babel:** babel runs with `es-tabla`, so tables are captioned "Tabla".
 - **Label prefixes:** `sec:`, `fig:`, `tab:`, `eq:`, `apendice:`. Chapter labels mix `chap:` (Ch. 1, Ch. 3) and `cap:` (Ch. 4, Ch. 5), so grep for the existing label before referencing it.
