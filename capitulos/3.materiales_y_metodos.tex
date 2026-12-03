@@ -59,9 +59,9 @@ $\langle \mathcal{S}, \mathcal{A}, T, R, \Omega, O, \gamma \rangle$
         s_t = (\mathbf{x}_t,\, \mathcal{M},\, \mathbf{p}_g)
         \ \ \text{(con giro)},
     \end{equation}
-    donde $\mathbf{p}_t = (c_t, r_t)$ es la posición del robot en el
+    donde $\mathbf{p}_t = (c_t, f_t)$ es la posición del robot en el
     modelo sin giro (\texttt{GridRobotNotTurning}) y
-    $\mathbf{x}_t = (c_t, r_t, \theta_t)$ su pose en el modelo con giro
+    $\mathbf{x}_t = (c_t, f_t, \psi_t)$ su pose en el modelo con giro
     (\texttt{GridRobot}), que incluye la orientación
     (Sección~\ref{sec:cinematica}). El mapa y la meta se eligen al
     comienzo de cada episodio y permanecen constantes durante él, de modo
@@ -82,7 +82,7 @@ $\langle \mathcal{S}, \mathcal{A}, T, R, \Omega, O, \gamma \rangle$
     \item $\Omega$: espacio de observaciones locales accesibles al agente,
     formado por las lecturas del LiDAR y por la distancia y el rumbo
     relativos a la meta.
-    \item $O(o_t\mid s_t, a_{t-1})$: función de observación, estocástica
+    \item $O(\mathbf{o}_t\mid s_t, a_{t-1})$: función de observación, estocástica
     por el ruido gaussiano aditivo del LiDAR. En los experimentos este
     ruido es despreciable (Capítulo~\ref{cap:resultados}), de modo que la
     observación es prácticamente una función determinista del estado.
@@ -102,12 +102,12 @@ Sección~\ref{sec:cinematica}.
     \input{imagenes/tikz/pomdp-escena}
     \caption[Elementos del POMDP sobre la rejilla]{Elementos del POMDP
     sobre la rejilla de ocupación: estado del AGV (posición $\mathbf{p}_t$
-    y orientación $\theta_t$) en un mapa con obstáculos rectangulares,
+    y orientación $\psi_t$) en un mapa con obstáculos rectangulares,
     trayectoria recorrida desde el punto de partida $A$, meta
     $B=\mathbf{p}_g$ y observación local, formada por la lectura más
     próxima del LiDAR en cada uno de los $N_{\text{sec}}=8$ sectores
     ($r^{(k)}$) y por la distancia $d_{\text{goal}}$ y el rumbo
-    $\theta_{\text{goal}}$ a la meta, medido respecto a la orientación del
+    $\psi_{\text{goal}}$ a la meta, medido respecto a la orientación del
     robot. En el modelo sin giro la orientación es constante y el rumbo se
     mide siempre respecto al eje $c$. El agente no conoce el mapa: sólo
     percibe los obstáculos a través de los impactos de los rayos.
@@ -119,7 +119,7 @@ Como el estado real $s_t$ no es accesible, en la literatura de POMDP se
 define un estado de creencia $b_t(s)\in\mathcal{B}$ sobre $\mathcal{S}$ que
 se actualiza recursivamente mediante \citep{md2024novel}:
 \begin{equation}
-    b_{t+1}(s') = \eta\, O(o_{t+1}\mid s', a_t) \sum_{s\in\mathcal{S}}
+    b_{t+1}(s') = \eta\, O(\mathbf{o}_{t+1}\mid s', a_t) \sum_{s\in\mathcal{S}}
     T(s'\mid s, a_t)\, b_t(s),
     \label{eq:belief_update}
 \end{equation}
@@ -134,9 +134,9 @@ La segunda vía se ha implementado como extensión opcional
 
 \section{Arquitectura de control}\label{sec:arquitectura}
 El sistema sigue el ciclo clásico del aprendizaje por refuerzo:
-el entorno simulado genera una observación $o_t$ y una recompensa $r_t$ a
+el entorno simulado genera una observación $\mathbf{o}_t$ y una recompensa $r_t$ a
 partir del estado del robot, el mapa y la meta; el agente elige una acción
-discreta $a_t$ en función de su política $\pi(a\mid o)$; el entorno
+discreta $a_t$ en función de su política $\pi(a\mid \mathbf{o})$; el entorno
 ejecuta la acción, decide si el episodio ha terminado y entrega la nueva
 observación. La figura~\ref{fig:tfmcontrol} resume la estructura y el flujo de
 información.
@@ -147,7 +147,7 @@ información.
     \caption[Arquitectura de control DRL]{Arquitectura de control por
     aprendizaje por refuerzo profundo. El entorno (\texttt{BaseGridEnv})
     compone mapa, robot y sensor LiDAR, calcula la señal de recompensa a
-    partir del contrato \texttt{RewardFunction} y entrega $(o_t, r_t)$ al
+    partir del contrato \texttt{RewardFunction} y entrega $(\mathbf{o}_t, r_t)$ al
     agente. El agente elige $a_t$ con su política y, al final del episodio,
     actualiza sus redes a partir de las transiciones almacenadas. Fuente: Realización propia.}
     \label{fig:tfmcontrol}
@@ -188,30 +188,30 @@ sin alterar la semántica de la tasa de éxito.
 \section{Modelo cinemático del AGV sobre rejilla}\label{sec:cinematica}
 El vehículo opera sobre una cuadrícula discreta de celda fija
 $\Delta_{\text{cell}} = 10$ unidades de simulación. La pose se expresa en
-coordenadas enteras $\mathbf{p}_t = (c_t, r_t) \in \mathbb{Z}^2$ (columna y
+coordenadas enteras $\mathbf{p}_t = (c_t, f_t) \in \mathbb{Z}^2$ (columna y
 fila; el origen está en la esquina superior izquierda del mapa y las filas
 crecen hacia abajo). Se definen dos modelos cinemáticos discretos
 alternativos.
 
 \subsection{Modelo con giro y avance (\texttt{GridRobot})}
 El robot mantiene una orientación interna
-$\theta_t \in \{0^\circ, 90^\circ, 180^\circ, 270^\circ\}$ (N, O, S, E), y
-el estado se amplía a $\mathbf{x}_t = (c_t, r_t, \theta_t)$. La transición
+$\psi_t \in \{0^\circ, 90^\circ, 180^\circ, 270^\circ\}$ (N, O, S, E), y
+el estado se amplía a $\mathbf{x}_t = (c_t, f_t, \psi_t)$. La transición
 dado $a_t \in \{0, 1, 2\}$ es:
 \begin{equation}
     \mathbf{x}_{t+1} = \mathbf{x}_t + \mathbf{f}(\mathbf{x}_t, a_t), \qquad
     \mathbf{f}(\mathbf{x}_t, a_t) =
     \begin{bmatrix}
-        \delta(a_t)\, \mathbf{d}(\theta_t) \\
-        \Delta\theta(a_t)
+        \mathbb{I}(a_t = 0)\, \mathbf{d}(\psi_t) \\
+        \Delta\psi(a_t)
     \end{bmatrix},
 \end{equation}
-con $\mathbf{d}(\theta_t) = (\cos\theta_t, -\sin\theta_t) \in \{-1,0,1\}^2$
+con $\mathbf{d}(\psi_t) = (\cos\psi_t, -\sin\psi_t) \in \{-1,0,1\}^2$
 el vector unitario de dirección cardinal (la componente de fila invierte el
-signo porque las filas crecen hacia abajo), $\delta(a_t) = \mathbb{I}(a_t = 0)$
-el indicador de traslación, y
+signo porque las filas crecen hacia abajo), $\mathbb{I}(\cdot)$ la
+función indicadora, que anula la traslación en los giros, y
 \begin{equation}
-    \Delta\theta(a_t) =
+    \Delta\psi(a_t) =
     \begin{cases}
         0 & \text{si } a_t = 0\ (\text{avanzar})\\
         +90^\circ \pmod{360^\circ} & \text{si } a_t = 1\ (\text{giro izq.})\\
@@ -228,7 +228,7 @@ el estado del robot en la rejilla de la figura~\ref{fig:pomdp_escena}.
     \input{imagenes/tikz/cinematica-con-giro}
     \caption[Acciones del modelo con giro]{Acciones del modelo con giro
     (\texttt{GridRobot}) y estado resultante, partiendo en todos los casos
-    del estado $(c_t, r_t, \theta_t)$ con el robot orientado hacia la
+    del estado $(c_t, f_t, \psi_t)$ con el robot orientado hacia la
     derecha. El robot sombreado y la flecha discontinua indican el estado
     previo. Avanzar desplaza el robot a la celda frontal sin cambiar su
     orientación; los giros cambian la orientación sin desplazarlo. Si la
@@ -238,8 +238,8 @@ el estado del robot en la rejilla de la figura~\ref{fig:pomdp_escena}.
 \end{figure}
 
 \subsection{Modelo sin giro con desplazamiento cardinal (\texttt{GridRobotNotTurning})}
-Para este modelo la orientación es constante ($\theta = 0$) y el estado se
-reduce a la posición cartesiana $\mathbf{p}_t = (c_t, r_t)\in\mathbb{Z}^2$.
+Para este modelo la orientación es constante ($\psi = 0$) y el estado se
+reduce a la posición cartesiana $\mathbf{p}_t = (c_t, f_t)\in\mathbb{Z}^2$.
 La ecuación de movimiento adopta la forma matricial
 \begin{equation}
     \mathbf{p}_{t+1} = \mathbf{p}_t + \mathbf{M}\, \mathbf{e}_{a_t},
@@ -265,9 +265,9 @@ acción.
     \input{imagenes/tikz/cinematica-sin-giro}
     \caption[Acciones del modelo sin giro]{Acciones del modelo sin giro
     (\texttt{GridRobotNotTurning}) y estado resultante a partir de la
-    posición $(c_t, r_t)$. Cada acción desplaza el robot a una de las
+    posición $(c_t, f_t)$. Cada acción desplaza el robot a una de las
     cuatro celdas vecinas (en discontinuo); como las filas crecen hacia
-    abajo, moverse al norte reduce $r_t$. La acción que conduce a una celda
+    abajo, moverse al norte reduce $f_t$. La acción que conduce a una celda
     ocupada (en rojo) provoca una colisión y el robot permanece en su
     posición. Fuente: Realización propia.}
     \label{fig:cinematica_sin_giro}
@@ -338,12 +338,12 @@ $\mathbf{p}_g$, el entorno calcula la distancia euclídea
 $d_{\text{goal}} = \lVert \mathbf{p}_g - \mathbf{p}_t \rVert_2$ y el
 rumbo relativo al heading del robot
 \begin{equation}
-    \theta_{\text{goal}} = \mathrm{wrap}\Big(\,\mathrm{atan2}(-\Delta r,\, \Delta c)
-    - \theta_t\,\Big) \in (-\pi, \pi],
+    \psi_{\text{goal}} = \mathrm{wrap}\Big(\,\mathrm{atan2}(-\Delta f,\, \Delta c)
+    - \psi_t\,\Big) \in (-\pi, \pi],
 \end{equation}
-con $(\Delta c, \Delta r) = \mathbf{p}_g - \mathbf{p}_t$ y
+con $(\Delta c, \Delta f) = \mathbf{p}_g - \mathbf{p}_t$ y
 $\mathrm{wrap}(\cdot)$ el envoltorio al intervalo $(-\pi, \pi]$. El signo
-negativo en $\Delta r$ compensa que las filas crecen hacia abajo, de modo
+negativo en $\Delta f$ compensa que las filas crecen hacia abajo, de modo
 que la convención angular coincide con la del LiDAR (antihoraria, con el
 cero alineado con el heading del robot). Esta elección de convención
 unifica el frame egocéntrico de LiDAR y meta, y corrige un espejado que
@@ -355,7 +355,7 @@ observación plana
 \begin{equation}\label{eq:obs}
     \mathbf{o}_t = \begin{bmatrix}
         r^{(1)}, \phi^{(1)}, \dots, r^{(N_{\text{sec}})}, \phi^{(N_{\text{sec}})},
-        d_{\text{goal}},\, \theta_{\text{goal}}
+        d_{\text{goal}},\, \psi_{\text{goal}}
     \end{bmatrix}^\top \in \mathbb{R}^{2 N_{\text{sec}} + 2}.
 \end{equation}
 Para $N_{\text{sec}} = 8$, la dimensión del estado observable es
@@ -563,7 +563,7 @@ La optimización de política próxima (PPO) maximiza el objetivo recortado
 \begin{equation}
     \mathcal{L}^{\text{CLIP}}(\theta) =
     \hat{\mathbb{E}}_t\!\left[\min\!\big(\rho_t(\theta)\,\hat{A}_t,\;
-    \mathrm{clip}(\rho_t(\theta),\,1-\varepsilon,\,1+\varepsilon)\,\hat{A}_t\big)\right],
+    \mathrm{clip}(\rho_t(\theta),\,1-\varepsilon_{\text{clip}},\,1+\varepsilon_{\text{clip}})\,\hat{A}_t\big)\right],
 \end{equation}
 con el cociente de probabilidades
 $\rho_t(\theta) = \pi_\theta(a_t\mid \mathbf{o}_t) / \pi_{\theta_{\text{old}}}(a_t\mid \mathbf{o}_t)$

@@ -1,6 +1,6 @@
-% Escena POMDP sobre la rejilla. \ejeH y \ejeV dan el nombre de los ejes (c/r o x/y).
+% Escena POMDP sobre la rejilla. \ejeH y \ejeV dan el nombre de los ejes (c/f o x/y).
 \providecommand{\ejeH}{c}
-\providecommand{\ejeV}{r}
+\providecommand{\ejeV}{f}
 \begin{tikzpicture}[scale=0.55, >=latex,
         etiq/.style={fill=white, inner sep=1pt, font=\small}]
     \draw[gray!30, very thin] (0,0) grid (16,10);
@@ -30,12 +30,12 @@
         node[etiq, pos=0.78, above left=1pt, text=green!40!black]
         {$d_{\text{goal}}$};
     \draw[->, green!40!black, thick] (6.3,4.5) arc (0:35.5:1.8);
-    \node[etiq, text=green!40!black] at (7.1,5.0) {$\theta_{\text{goal}}$};
+    \node[etiq, text=green!40!black] at (7.1,5.0) {$\psi_{\text{goal}}$};
     % AGV con su orientación
     \draw[fill=blue!55, draw=blue!40!black, rounded corners=1.5pt]
         (4.1,4.1) rectangle (4.9,4.9);
     \draw[->, very thick, blue!40!black] (4.5,4.5) -- (5.8,4.5);
-    \node[etiq, text=blue!40!black] at (5.6,3.95) {$\theta_t$};
+    \node[etiq, text=blue!40!black] at (5.6,3.95) {$\psi_t$};
     \node[etiq, text=blue!40!black] at (3.6,3.95) {$\mathbf{p}_t$};
     % Leyenda
     \node[anchor=north west, align=left, font=\footnotesize] at (16.6,10) {

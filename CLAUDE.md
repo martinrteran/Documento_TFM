@@ -67,7 +67,7 @@ Diagrams are TikZ sources in `imagenes/tikz/*.tex` and are `\input` directly ins
 powershell -File imagenes\tikz\generar_png.ps1
 ```
 
-- Grid figures (`pomdp-escena`, `cinematica-sin-giro`, `cinematica-con-giro`) take axis names through `\ejeH`/`\ejeV`, with defaults set by `\providecommand`. Each one exports in two variants, `_cr` (column/row) and `_xy`.
+- Grid figures (`pomdp-escena`, `cinematica-sin-giro`, `cinematica-con-giro`) take axis names through `\ejeH`/`\ejeV`, with defaults set by `\providecommand`. Each one exports in two variants, `_cf` (columna/fila) and `_xy`.
 - Continuous-plane figures (`cinematica-diferencial`, `cinematica-ackermann`) export a single version.
 - To add a figure:
   1. Register it in the right hashtable in the script.

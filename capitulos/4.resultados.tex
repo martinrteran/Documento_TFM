@@ -156,7 +156,7 @@ sino la misma \texttt{SimpleQNetwork} del resto de agentes.
         Tests & 25--35 & 41--43 & 36, 39, 40 \\
         Tasa de aprendizaje (Adam) & $10^{-3}$ & $3 \cdot 10^{-4}$ & $5 \cdot 10^{-4}$ ($10^{-4}$ en 39) \\
         $\lambda$ de GAE & $0{,}95$ & $0{,}95$ & --- \\
-        Recorte $\varepsilon$ & $0{,}2$ & $0{,}2$ & --- \\
+        Recorte $\varepsilon_{\text{clip}}$ & $0{,}2$ & $0{,}2$ & --- \\
         Coef.\ de valor / entropía & $0{,}5$ / $0{,}01$ & $0{,}5$ / $0{,}01$ ($0{,}02$ en 43) & --- \\
         Norma máx.\ del gradiente & $5$ & $0{,}5$ & $10$ \\
         Datos de cada actualización & \textit{Buffer} de $10^5$ & \textit{Rollout} de $2048$ pasos & \textit{Buffer} de $10^5$ \\
