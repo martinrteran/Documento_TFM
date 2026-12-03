@@ -19,19 +19,25 @@ A lo largo de diecisiete configuraciones experimentales, seis de ellas
 con cinco semillas de entrenamiento, se identifican dos modos de fallo
 de la política reactiva y se aplica a cada uno un remedio específico.
 Las colisiones junto a paredes finas, que limitaban el éxito del mapa más
-difícil a cerca del $78\%$, se eliminan con un enmascarado de las
-acciones inválidas. Los ciclos entre celdas con observaciones casi
-idénticas, consecuencia directa de la observabilidad parcial, se reducen
+difícil a cerca del $78\%$, desaparecen al añadir un enmascarado de las
+acciones inválidas, un mecanismo externo de seguridad que consulta la
+ocupación real de las celdas vecinas; la ausencia de choques es, por
+tanto, una propiedad del sistema completo y no de la política aprendida.
+Los ciclos entre celdas con observaciones casi
+idénticas, atribuidos a la observabilidad parcial, se reducen
 de $42{,}6$ a $6{,}2$ por cada $1\,000$ episodios al añadir a la
 observación el último desplazamiento del robot, una memoria implícita de
 un solo paso que resulta más eficaz que una red recurrente GRU. Con
-ambos mecanismos, PPO alcanza un $99{,}4 \pm 0{,}4\%$ de éxito en la
-evaluación determinista, frente al $87{,}9 \pm 3{,}8\%$ de Double DQN en
-las mismas condiciones, con rutas prácticamente óptimas y una
+ambos mecanismos y en las condiciones ensayadas, la variante de PPO con
+\textit{buffer} alcanza un $99{,}4 \pm 0{,}4\%$ de éxito en la
+evaluación determinista, frente al $87{,}9 \pm 3{,}8\%$ de Double DQN (media $\pm$ desviación típica de
+cinco semillas) en
+las mismas condiciones, con rutas prácticamente óptimas en los
+episodios con éxito y una
 dispersión entre semillas unas diez veces menor. Los resultados se
-limitan a una cinemática discreta de cuatro acciones y a mapas
-estáticos, y el enmascarado emplea información privilegiada del
-entorno; la generalización a mapas no vistos, las cinemáticas
+limitan a un AGV abstracto en rejilla, con una cinemática discreta y
+holónoma de cuatro acciones, a un LiDAR prácticamente sin ruido y a
+mapas estáticos, sin validación física; la generalización a mapas no vistos, las cinemáticas
 continuas y la transferencia a un robot real quedan como trabajo futuro.
 
 \vspace{0.5cm}

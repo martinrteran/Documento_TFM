@@ -60,14 +60,23 @@ sectores angulares (procedentes de un sensor LiDAR simulado) y por
 información relativa al objetivo (distancia y rumbo). El espacio de acciones
 es discreto y, según el modelo cinemático, se reduce a avanzar y girar
 ($|\mathcal{A}| = 3$) o a desplazamientos cardinales ($|\mathcal{A}| = 4$).
+Todos los experimentos emplean este segundo modelo, holónomo y sobre
+rejilla, que no reproduce la cinemática de tracción diferencial o de
+triciclo de los AGV industriales convencionales. Lo que se estudia es,
+por tanto, una política de navegación para un AGV abstracto simulado en
+rejilla, y no un controlador de movimiento directamente transferible a
+un vehículo real, que no se ha validado físicamente.
 
 En consecuencia, el problema abordado se plantea como una simulación de
 navegación en rejilla, y en ella se evalúa el comportamiento aprendido con
 dos algoritmos representativos: una red Q profunda (DQN) de familia
 \textit{off-policy} basada en valor, y la optimización de política próxima
-(PPO) de familia \textit{on-policy} actor-crítico. Queda fuera del alcance de este trabajo el navegación de un AGV físico (\textit{sim-to-real}),
+(PPO), actor-crítico y concebida como \textit{on-policy}; una de las dos
+implementaciones de PPO evaluadas reutiliza transiciones antiguas y se
+aparta de ese esquema (Sección~\ref{sec:ppo}). Queda fuera del alcance de
+este trabajo la navegación de un AGV físico (\textit{sim-to-real}),
 la coordinación entre varios AGV y la navegación en presencia de
-obstáculos dinámicos, que se plantean como trabajos futuro. Las conclusiones de la memoria se derivan de los
+obstáculos dinámicos, que se plantean como trabajos futuros. Las conclusiones de la memoria se derivan de los
 algoritmos, mapas, hiperparámetros y métricas evaluadas.
 
 La propuesta añade dos elementos a este marco. En primer lugar, una
@@ -76,8 +85,9 @@ función de recompensa compuesta que suma a los términos ``terminales''
 reducción de la distancia a la meta, un pequeño coste por paso, y una
 penalización continua por proximidad a los obstáculos. En segundo lugar,
 dos mecanismos que atacan los dos modos de fallo observados en la política
-reactiva: un enmascarado de acciones inválidas, que impide elegir
-movimientos que chocan, y una memoria implícita de un paso, que añade a la
+reactiva: un enmascarado de acciones inválidas, mecanismo externo de
+seguridad que, a partir de la ocupación conocida de las celdas vecinas,
+impide elegir movimientos que chocan, y una memoria implícita de un paso, que añade a la
 observación el último desplazamiento del AGV para que una política
 determinista no quede atrapada en ciclos entre celdas con observaciones
 casi idénticas.

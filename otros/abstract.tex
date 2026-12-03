@@ -19,17 +19,22 @@ Across seventeen experimental configurations, six of them trained with
 five seeds, two failure modes of the reactive policy are identified and
 each one is addressed with a specific remedy. Collisions next to thin
 walls, which capped the success rate on the hardest map at about
-$78\%$, are removed by masking invalid actions. Loops between cells with
-almost identical observations, a direct consequence of partial
-observability, drop from $42.6$ to $6.2$ per $1\,000$ episodes when the
+$78\%$, disappear when invalid actions are masked, an external safety
+mechanism that queries the true occupancy of neighbouring cells; the
+absence of collisions is therefore a property of the complete system,
+not of the learned policy. Loops between cells with
+almost identical observations, attributed to partial observability,
+drop from $42.6$ to $6.2$ per $1\,000$ episodes when the
 robot's last displacement is appended to the observation, a one-step
 implicit memory that proves more effective than a GRU recurrent network.
-With both mechanisms, PPO reaches a $99.4 \pm 0.4\%$ success rate under
-deterministic evaluation, against $87.9 \pm 3.8\%$ for Double DQN under
-the same conditions, with near-optimal routes and a seed-to-seed spread
-about ten times smaller. The results are restricted to a discrete
-four-action kinematics and static maps, and the action mask relies on
-privileged information from the environment; generalisation to unseen
+With both mechanisms, the buffer-based PPO variant reaches a $99.4 \pm 0.4\%$ success rate under
+deterministic evaluation, against $87.9 \pm 3.8\%$ for Double DQN (mean $\pm$ standard deviation over
+five seeds) under
+the same conditions, with near-optimal routes in successful episodes
+and a seed-to-seed spread
+about ten times smaller. The results are restricted to an abstract grid
+AGV with discrete, holonomic four-action kinematics, a practically
+noise-free LiDAR and static maps, without physical validation; generalisation to unseen
 maps, continuous kinematics and transfer to a real robot are left as
 future work.
 

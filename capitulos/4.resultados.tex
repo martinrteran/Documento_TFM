@@ -38,7 +38,7 @@ posiciones de partida y de meta nuevas (Sección~\ref{sec:protocolo}).
 \begin{table}[htbp]
     \centering
     \caption[Mapas de ocupación de los experimentos]{Mapas de ocupación
-    empleados en los experimentos.}
+    empleados en los experimentos. Fuente: Realización propia.}
     \label{tab:mapas}
     \begin{tabular}{lccl}
         \toprule
@@ -74,6 +74,14 @@ Sección~\ref{sec:obs_memoria}, con $D_{\text{obs}} = 22$. Un episodio
 termina con éxito cuando el robot alcanza la meta, y se trunca si choca o
 si alcanza el límite de $400$ pasos.
 
+El ruido del sensor es, en la práctica, despreciable: una desviación de
+$10^{-3}$ celdas frente a un alcance de $10$ celdas hace que el LiDAR sea
+prácticamente determinista. La observabilidad parcial del problema
+procede, por tanto, de que el agente no recibe el mapa y de que el sensor
+tiene un alcance limitado, y no de una percepción ruidosa. Los
+experimentos no evalúan la robustez de la política ante un ruido
+sensorial relevante.
+
 \subsection{Función de recompensa}
 Todos los experimentos emplean la función \texttt{ProgressReward} de la
 Sección~\ref{sec:recompensa}, con los parámetros de la
@@ -94,7 +102,7 @@ no se recogen en esta memoria. Los tests 27 y 32 son, por tanto, las
     \centering
     \caption[Parámetros de la función de recompensa]{Parámetros de la
     función de recompensa \texttt{ProgressReward}, comunes a todos los
-    experimentos salvo los tests 27 y 32.}
+    experimentos salvo los tests 27 y 32. Fuente: Realización propia.}
     \label{tab:recompensa_params}
     \begin{tabular}{ll}
         \toprule
@@ -137,7 +145,7 @@ sino la misma \texttt{SimpleQNetwork} del resto de agentes.
     \centering
     \caption[Hiperparámetros de los agentes]{Hiperparámetros de los tres
     agentes principales. Entre paréntesis, los tests que se apartan del
-    valor indicado.}
+    valor indicado. Fuente: Realización propia.}
     \label{tab:hiperparametros}
     \small
     \resizebox{\textwidth}{!}{%
@@ -205,10 +213,17 @@ Se registran, por mapa y en total, las siguientes métricas:
     \item \textbf{Choques y agotamientos del límite de pasos}
     (\textit{timeouts}).
     \item \textbf{Bucles}: episodios agotados en los que el robot visitó
-    alguna celda al menos $20$ veces, indicador de ciclos estables.
+    alguna celda al menos $20$ veces. Es un indicador operacional de
+    ciclos persistentes, que depende de dos umbrales elegidos por el autor
+    (el límite de $400$ pasos y las $20$ visitas), y no una clasificación
+    exhaustiva de cualquier comportamiento repetitivo.
     \item \textbf{Eficiencia de ruta}: mediana del cociente entre los
     pasos del episodio y los pasos del camino mínimo calculado por BFS,
     en los episodios con éxito; un valor de $1$ indica una ruta óptima.
+    Mide la calidad de la ruta condicionada a alcanzar la meta y no el
+    rendimiento global, que recoge la tasa de éxito: un agente puede
+    trazar rutas muy eficientes cuando tiene éxito y, aun así, fracasar
+    con frecuencia.
 \end{itemize}
 
 Las comparaciones entre agentes entrenados con una sola semilla emplean el
@@ -222,6 +237,14 @@ $t$ de Welch. Con $n = 5$ semillas por grupo los grados de libertad están
 entre $4$ y $8$, de modo que $|t| > 2{,}8$ garantiza $p < 0{,}05$ en
 todos los casos. Los intervalos de confianza del $95\%$ de la media
 usan la distribución $t$ con $4$ grados de libertad.
+La desviación típica entre semillas que acompaña a las medias
+(media~$\pm$~desviación típica) es una medida de dispersión de los
+entrenamientos y no un intervalo de confianza; cuando se da un intervalo
+de confianza de la media, se indica expresamente. Con cinco semillas, los
+contrastes $t$ indican si una diferencia es grande frente a la
+variabilidad observada, pero no caracterizan de forma definitiva la
+distribución de resultados de cada configuración. Los resultados de los
+tests entrenados con una sola semilla se consideran exploratorios.
 
 \subsection{Experimentos realizados}
 La Tabla~\ref{tab:experimentos} resume los experimentos. Cada uno cambia
@@ -236,7 +259,7 @@ decidía el entorno. Sus resultados no son comparables y no se incluyen.
     \centering
     \caption[Experimentos realizados]{Experimentos realizados. Memoria:
     \textit{implícita} indica la observación ampliada con el último
-    desplazamiento.}
+    desplazamiento. Fuente: Realización propia.}
     \label{tab:experimentos}
     \small
     \resizebox{\textwidth}{!}{%
@@ -302,7 +325,7 @@ $1{,}08$ en \textit{sampled}.
     \centering
     \caption[Evaluación del agente de referencia (test 25)]{Evaluación del
     agente de referencia (test 25): tasa de éxito por mapa y desenlace de
-    los episodios fallidos ($1\,000$ episodios por modalidad).}
+    los episodios fallidos ($1\,000$ episodios por modalidad). Fuente: Realización propia.}
     \label{tab:baseline}
     \begin{tabular}{lcc}
         \toprule
@@ -342,15 +365,15 @@ Tres experimentos modificaron el entrenamiento o la percepción del test
     modo \textit{sampled} no cambia y el \textit{greedy} empeora, con
     $137$ bucles frente a $76$.
     \item \textbf{LiDAR de $30$ celdas (test 30).} Triplicar el alcance
-    del sensor no cambia ninguna métrica, por lo que la percepción no
-    limita el rendimiento.
+    del sensor no cambia ninguna métrica, por lo que el alcance del
+    sensor no limita el rendimiento.
 \end{itemize}
 
 \begin{table}[htbp]
     \centering
     \caption[Variantes que no mejoraron la referencia]{Variantes que no
     mejoraron al test 25. Entre paréntesis, el estadístico $z$ frente al
-    test 25; n.s.: no significativo.}
+    test 25; n.s.: no significativo. Fuente: Realización propia.}
     \label{tab:descartados}
     \resizebox{\textwidth}{!}{%
     \begin{tabular}{llccc}
@@ -449,13 +472,16 @@ conserva las políticas óptimas \citep{ng1999policy}. El test 32 elimina
 el recorte, con lo que el mismo ciclo cuesta $-0{,}100$. Sin embargo, los
 bucles no bajan: $59$ en \textit{greedy}, $5{,}0$ desviaciones típicas
 por encima de la media de las cinco semillas del test 31, y el éxito
-\textit{greedy} cae al $94{,}1\%$. La hipótesis queda refutada: los
-bucles no se deben a la recompensa. Este resultado procede de una sola
-semilla, por lo que el empeoramiento es probable pero no está confirmado.
+\textit{greedy} cae al $94{,}1\%$. En esta ejecución, por tanto,
+eliminar el recorte no reduce los bucles, lo que descarta la forma de la
+recompensa como explicación principal de los ciclos en los experimentos
+realizados, aunque no excluye que influya en ellos. Como el test 32
+procede de una sola semilla, tampoco está confirmado que el cambio
+empeore el resultado.
 
 \section{Memoria implícita del último desplazamiento (test 35)}\label{sec:res_memoria}
-Descartada la recompensa, la explicación restante de los bucles es la
-observabilidad parcial. Con una observación local, celdas próximas
+Descartada la recompensa como explicación principal, la hipótesis que
+queda es la observabilidad parcial. Con una observación local, celdas próximas
 producen observaciones casi idénticas, y una política determinista sin
 memoria puede ordenar desde cada una el movimiento hacia la otra. En un
 POMDP, una política estocástica sin memoria puede superar a cualquier
@@ -479,7 +505,7 @@ la observación consigue lo que la GRU de los tests 28 y 29 no logró.
     \caption[Efecto de la memoria implícita (tests 31 y 35)]{Efecto de la
     memoria implícita del último desplazamiento: \texttt{PPOAgent} con
     enmascarado sin memoria (test 31) y con memoria implícita (test 35).
-    Media $\pm$ desviación típica de cinco semillas y $t$ de Welch.}
+    Media $\pm$ desviación típica de cinco semillas y $t$ de Welch. Fuente: Realización propia.}
     \label{tab:res_memoria}
     \begin{tabular}{lccc}
         \toprule
@@ -556,7 +582,7 @@ algo más largas, con una mediana de $1{,}06$ veces el camino mínimo en
     \caption[DQN frente a PPOAgent con la misma observación]{Double DQN
     (test 40) frente a \texttt{PPOAgent} (test 35) con la misma
     observación, enmascarado y red. Media $\pm$ desviación típica de cinco
-    semillas y $t$ de Welch.}
+    semillas y $t$ de Welch. Fuente: Realización propia.}
     \label{tab:res_dqn}
     \begin{tabular}{lccc}
         \toprule
@@ -634,7 +660,7 @@ evaluación y en entrenamiento.
     de la semilla $0$ de todos los experimentos: éxito total, bucles,
     choques y éxito en \texttt{simple\_map} en las dos modalidades
     (\textit{greedy} / \textit{sampled}). La modalidad \textit{sampled} de
-    DQN es $\varepsilon$-greedy con $\varepsilon = 0{,}05$.}
+    DQN es $\varepsilon$-greedy con $\varepsilon = 0{,}05$. Fuente: Realización propia.}
     \label{tab:global_semilla0}
     \small
     \begin{tabular}{clcccc}
@@ -676,7 +702,7 @@ evaluación y en entrenamiento.
     \caption[Configuraciones entrenadas con cinco semillas]{Configuraciones
     entrenadas con cinco semillas: media $\pm$ desviación típica entre
     semillas, cada una evaluada en $1\,000$ episodios por modalidad.
-    Ninguna registra choques, porque todas usan enmascarado.}
+    Ninguna registra choques, porque todas usan enmascarado. Fuente: Realización propia.}
     \label{tab:global_semillas}
     \small
     \resizebox{\textwidth}{!}{%
@@ -721,7 +747,8 @@ evaluación y en entrenamiento.
 
 Los resultados con cinco semillas sostienen cuatro afirmaciones:
 \begin{itemize}
-    \item \textbf{PPO supera a DQN} en las dos implementaciones. Con la
+    \item \textbf{Las dos implementaciones de PPO superan a Double DQN} en
+    las condiciones ensayadas. Con la
     misma observación, enmascarado y red, \texttt{PPOAgent} supera a
     Double DQN por $11{,}4$ puntos en \textit{greedy} ($t = 6{,}70$) y el
     mejor PPO estándar por $9{,}5$ puntos ($t = 5{,}55$).
@@ -752,9 +779,10 @@ Los fallos de la referencia tenían dos causas distintas. El
 techo de \texttt{simple\_map} en torno al $78\%$ parecía el modo de
 fallo por mínimo local descrito por \citet{gao2025hierarchical}, pero el
 enmascarado lo eleva al $98\%$ en \textit{sampled}: eran choques junto a
-paredes finas. Los bucles restantes no dependen de la recompensa, como
-muestra el test 32, sino de la observabilidad parcial, como muestra el
-test 35. Ni el currículo, ni la distancia geodésica, ni un LiDAR de
+paredes finas. Los bucles restantes no se explican principalmente por
+la forma de la recompensa, como indica el test 32 con una sola semilla,
+sino por la observabilidad parcial, como muestra el test 35 con cinco
+semillas. Ni el currículo, ni la distancia geodésica, ni un LiDAR de
 mayor alcance actuaban sobre ninguna de las dos causas, y por eso no
 mejoraron al test 25.
 
@@ -777,7 +805,8 @@ descarta la memoria recurrente en general: con otro presupuesto de
 entrenamiento, otra longitud de secuencia o junto al enmascarado podría
 comportarse de otra forma.
 
-PPO supera a DQN de forma robusta en este problema. La ventaja
+En este entorno, con las implementaciones, configuraciones y presupuesto
+ensayados, PPO supera a DQN de forma consistente. La ventaja
 se mantiene con las dos implementaciones de PPO, con y sin memoria
 implícita, y en las dos modalidades de evaluación. DQN muestra además
 sobreestimación de $Q$ al comienzo del entrenamiento, rutas menos
@@ -785,6 +814,12 @@ eficientes y una dispersión entre semillas diez veces mayor. Estas
 conclusiones se refieren a los hiperparámetros probados: para DQN solo se
 exploraron dos tasas de aprendizaje, y no se probaron variantes como
 \textit{Dueling DQN} o la repetición priorizada de experiencia.
+Los algoritmos difieren, además, en la frecuencia de actualización, la
+reutilización de los datos y la configuración de la optimización
+(Tabla~\ref{tab:hiperparametros}), y \texttt{PPOAgent} no conserva las
+garantías del PPO original. Por ello, estos resultados comparan
+implementaciones concretas y no permiten afirmar que PPO sea, en
+general, superior a DQN para la navegación de AGV.
 
 La implementación de PPO también influye en el resultado.
 \texttt{PPOAgent}, una variante
@@ -811,11 +846,16 @@ Conviene tener presentes varias limitaciones:
     \item El enmascarado usa la ocupación real de las celdas vecinas. Es
     un escudo externo y no una garantía formal de seguridad
     (Sección~\ref{sec:action_masking}).
-    \item Los tests de una sola semilla (25 a 30, 32 y 36 a 39) solo
-    permiten afirmaciones sobre esa semilla. Las conclusiones principales
-    se apoyan en las seis configuraciones con cinco semillas.
+    \item Los tests de una sola semilla (25 a 30, 32 y 36 a 39) son
+    exploratorios y solo permiten afirmaciones sobre esa semilla. Las
+    conclusiones principales se apoyan en las seis configuraciones con
+    cinco semillas, una muestra que reduce, pero no elimina, la
+    incertidumbre sobre la variabilidad del entrenamiento.
     \item La modalidad \textit{sampled} de DQN es $\varepsilon$-greedy y
     no es comparable con el muestreo de la política de PPO.
-    \item La cinemática es discreta, sin dinámica ni deslizamiento, y no
-    se ha validado en un robot real.
+    \item El LiDAR es prácticamente determinista (ruido de desviación
+    $10^{-3}$ celdas), de modo que no se ha evaluado la robustez ante un
+    ruido sensorial relevante.
+    \item La cinemática es discreta y holónoma, sin dinámica ni
+    deslizamiento, y no se ha validado en un robot real.
 \end{itemize}

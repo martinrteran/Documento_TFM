@@ -33,40 +33,55 @@ puede desplegarse sin perder rendimiento.
 
 Una observación local compacta es suficiente. La observación de
 $18$ componentes, ocho sectores del LiDAR más la distancia y el rumbo a
-la meta, permite aprender rutas prácticamente óptimas: la mediana de los
-pasos de los episodios con éxito coincide con la del camino mínimo.
-Triplicar el alcance del sensor no cambia el rendimiento, por lo que la
-percepción no limita el problema estudiado. Una memoria mínima elegida
+la meta, permite aprender rutas prácticamente óptimas en los episodios
+que alcanzan la meta: la mediana de sus pasos coincide con la del camino
+mínimo. Esta eficiencia describe la calidad de las rutas completadas; el
+rendimiento global lo mide la tasa de éxito. Triplicar el alcance del
+sensor no cambia el rendimiento, por lo que el alcance no limita el
+problema estudiado. Conviene precisar, no obstante, que el LiDAR
+simulado es prácticamente determinista, de modo que estos resultados no
+acreditan robustez ante un ruido sensorial relevante. Una memoria mínima elegida
 con criterio resulta, además, más eficaz que una memoria genérica: la
 política recurrente con GRU no eliminó los ciclos y quedó por debajo del
 agente sin memoria.
 
-La función de recompensa de diseño propio es adecuada, y sus variantes no
-la mejoran. La recompensa compuesta de progreso, coste por paso,
+La recompensa propuesta permite aprender políticas eficaces en los
+escenarios evaluados, y las dos variantes estudiadas no aportaron
+mejoras. La recompensa compuesta de progreso, coste por paso,
 penalización por proximidad y términos terminales permite aprender en
 los cuatro mapas. Ni el progreso geodésico ni el progreso con signo
-mejoraron el resultado, y el segundo refutó la hipótesis de que los
-ciclos se debieran a la forma de la recompensa. El currículo por etapas
+mejoraron el resultado, y el segundo, entrenado con una sola semilla, no
+redujo los ciclos, lo que descarta la forma de la recompensa como su
+explicación principal en los experimentos realizados. Estos resultados
+no demuestran que la recompensa sea óptima ni que resulte adecuada para
+otras distribuciones de mapas, sensores o cinemáticas, ya que sus pesos
+se fijaron de forma empírica y sin una búsqueda sistemática. El currículo por etapas
 aceleró la fase inicial del aprendizaje sin cambiar el rendimiento final.
 
-El enmascarado de acciones inválidas elimina las colisiones, y con ellas
-el principal límite del mapa más difícil. El techo de
-\texttt{simple\_map}, en torno al $78\%$, se debía a choques junto a
+El enmascarado de acciones inválidas suprime las colisiones del sistema
+completo, y con ellas el principal límite del mapa más difícil. El techo
+de \texttt{simple\_map}, en torno al $78\%$, se debía a choques junto a
 paredes finas y no a mínimos locales, como se había supuesto
 inicialmente. Con el enmascarado, ese mapa supera el $98\%$ de éxito en
 la modalidad \textit{sampled}. Este resultado debe leerse con cautela: la
-máscara usa la ocupación real de las celdas vecinas y actúa como un
-escudo externo, no como una capacidad aprendida ni como una garantía
-formal de seguridad.
+máscara consulta la ocupación real de las celdas vecinas y actúa como un
+mecanismo externo de seguridad, de modo que la ausencia de choques no
+demuestra que la política haya aprendido por sí sola a evitarlos, ni que
+pudiera hacerlo solo con la información del sensor. Tampoco constituye
+una garantía formal de seguridad.
 
-PPO supera a DQN de forma robusta en este problema. Con la misma
+Las implementaciones de PPO ensayadas superan a la de DQN en este
+entorno y con este presupuesto. Con la misma
 observación, el mismo enmascarado y la misma red, \texttt{PPOAgent}
 alcanza un $99{,}4 \pm 0{,}4\%$ de éxito \textit{greedy} frente al
 $87{,}9 \pm 3{,}8\%$ de Double DQN. La ventaja se mantiene con el PPO
 estándar, con las dos modalidades de evaluación y con o sin memoria
 implícita. DQN muestra además sobreestimación de los valores $Q$ al
 comienzo del entrenamiento, rutas menos eficientes y una dispersión entre
-semillas unas diez veces mayor que la de PPO.
+semillas unas diez veces mayor que la de PPO. Puesto que los agentes
+difieren también en el régimen de actualización y en la reutilización de
+los datos, la conclusión se refiere a estas implementaciones y no a PPO y
+DQN como familias algorítmicas.
 
 La implementación de PPO condiciona el resultado. El PPO
 estándar aprende antes que la variante con \textit{buffer}, pero converge
@@ -83,10 +98,15 @@ variantes de DQN de una sola semilla era ruido y el PPO de referencia no
 era el algoritmo del artículo original. Repetir las configuraciones
 finales con cinco semillas, evaluar todos los agentes sobre los mismos
 episodios y distinguir entre la variabilidad de la evaluación y la del
-entrenamiento ha sido necesario para que las comparaciones sean fiables.
+entrenamiento ha sido necesario para que las comparaciones sean más
+fiables. Aun así, cinco semillas constituyen una muestra reducida: la
+desviación típica entre semillas describe la dispersión observada, no un
+intervalo de confianza, y los resultados de los tests de una sola semilla
+deben tomarse como exploratorios.
 
-Estas conclusiones se circunscriben a un robot de cuatro acciones
-absolutas con cinemática discreta, a cuatro mapas estáticos que se usan
+Estas conclusiones se circunscriben a un AGV abstracto simulado en
+rejilla, con cuatro acciones absolutas y cinemática discreta y holónoma,
+a un LiDAR prácticamente sin ruido, a cuatro mapas estáticos que se usan
 tanto en el entrenamiento como en la evaluación, a los hiperparámetros
 documentados y a un presupuesto de $40\,000$ episodios por ejecución. Los
 hiperparámetros no se ajustaron de forma sistemática, lo que afecta

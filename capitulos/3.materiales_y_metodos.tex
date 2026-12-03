@@ -50,36 +50,49 @@ Markov parcialmente observable (POMDP), definido por la tupla
 $\langle \mathcal{S}, \mathcal{A}, T, R, \Omega, O, \gamma \rangle$
 \citep{md2024novel,gao2025hierarchical}:
 \begin{itemize}
-    \item $\mathcal{S}$: espacio de estados reales, formado por el estado
-    cinemático del robot y la configuración completa de los obstáculos del
-    mapa activo. El estado cinemático depende del modelo de movimiento
-    (Sección~\ref{sec:cinematica}): en el modelo con giro
-    (\texttt{GridRobot}) es la pose $\mathbf{x}_t = (c_t, r_t, \theta_t)$,
-    que incluye la orientación del vehículo, mientras que en el modelo sin
-    giro (\texttt{GridRobotNotTurning}) la orientación es constante y el
-    estado se reduce a la posición $\mathbf{p}_t = (c_t, r_t)$.
+    \item $\mathcal{S}$: espacio de estados reales. El estado completo del
+    entorno reúne el estado cinemático del robot, el mapa de ocupación
+    activo $\mathcal{M}$ y la posición de la meta $\mathbf{p}_g$:
+    \begin{equation}\label{eq:estado_pomdp}
+        s_t = (\mathbf{p}_t,\, \mathcal{M},\, \mathbf{p}_g)
+        \ \ \text{(sin giro)}, \quad
+        s_t = (\mathbf{x}_t,\, \mathcal{M},\, \mathbf{p}_g)
+        \ \ \text{(con giro)},
+    \end{equation}
+    donde $\mathbf{p}_t = (c_t, r_t)$ es la posición del robot en el
+    modelo sin giro (\texttt{GridRobotNotTurning}) y
+    $\mathbf{x}_t = (c_t, r_t, \theta_t)$ su pose en el modelo con giro
+    (\texttt{GridRobot}), que incluye la orientación
+    (Sección~\ref{sec:cinematica}). El mapa y la meta se eligen al
+    comienzo de cada episodio y permanecen constantes durante él, de modo
+    que solo el estado cinemático evoluciona con las acciones.
     \item $\mathcal{A}$: espacio discreto de acciones del robot, cuya
     cardinalidad también depende del modelo cinemático:
     $|\mathcal{A}|=3$ en el modelo con giro (avanzar, girar a la izquierda
     y girar a la derecha) y $|\mathcal{A}|=4$ en el modelo sin giro
     (desplazamientos hacia el norte, sur, este y oeste).
     \item $T(s_{t+1}\mid s_t, a_t)$: función de transición de estados.
-    En el entorno implementado la transición es determinista salvo por el
-    muestreo del punto de inicio y de la meta en cada episodio.
+    En el entorno implementado es determinista: la acción solo modifica
+    el estado cinemático, y $\mathcal{M}$ y $\mathbf{p}_g$ no cambian
+    dentro del episodio. El único elemento aleatorio es la distribución
+    del estado inicial $s_0$, que muestrea el mapa, el punto de partida
+    y la meta al comienzo de cada episodio.
     \item $R(s_t, a_t, s_{t+1})$: función de recompensa compuesta descrita
     en la Sección~\ref{sec:recompensa}.
     \item $\Omega$: espacio de observaciones locales accesibles al agente,
     formado por las lecturas del LiDAR y por la distancia y el rumbo
     relativos a la meta.
     \item $O(o_t\mid s_t, a_{t-1})$: función de observación, estocástica
-    por el ruido gaussiano aditivo del LiDAR.
+    por el ruido gaussiano aditivo del LiDAR. En los experimentos este
+    ruido es despreciable (Capítulo~\ref{cap:resultados}), de modo que la
+    observación es prácticamente una función determinista del estado.
     \item $\gamma \in [0,1)$: factor de descuento temporal.
 \end{itemize}
 
 La figura~\ref{fig:pomdp_escena} ilustra estos elementos sobre la rejilla.
 El estado real incluye la posición del AGV (y, en el modelo con giro, su
-orientación) y el mapa completo, pero el agente sólo accede a la
-observación local: los impactos de los rayos del LiDAR y la distancia y el
+orientación), el mapa completo y la posición de la meta, pero el agente
+sólo accede a la observación local: los impactos de los rayos del LiDAR y la distancia y el
 rumbo a la meta $B$. Las acciones disponibles y el modo en que cada una
 modifica el estado dependen del modelo cinemático, y se detallan en la
 Sección~\ref{sec:cinematica}.
@@ -136,7 +149,7 @@ información.
     compone mapa, robot y sensor LiDAR, calcula la señal de recompensa a
     partir del contrato \texttt{RewardFunction} y entrega $(o_t, r_t)$ al
     agente. El agente elige $a_t$ con su política y, al final del episodio,
-    actualiza sus redes a partir de las transiciones almacenadas.}
+    actualiza sus redes a partir de las transiciones almacenadas. Fuente: Realización propia.}
     \label{fig:tfmcontrol}
 \end{figure}
 
@@ -363,15 +376,15 @@ observación añade el último desplazamiento del robot, expresado en su
 marco de referencia:
 \begin{equation}\label{eq:obs_memoria}
     \mathbf{o}^{+}_t = \begin{bmatrix}
-        \mathbf{o}_t^\top,\; m^{\parallel}_t,\; m^{\perp}_t,\; f_t,\; \hat{\mu}_t
+        \mathbf{o}_t^\top,\; \delta^{\parallel}_t,\; \delta^{\perp}_t,\; f_t,\; \hat{\mu}_t
     \end{bmatrix}^\top \in \mathbb{R}^{2 N_{\text{sec}} + 6},
 \end{equation}
-donde $(m^{\parallel}_t, m^{\perp}_t)$ son las componentes longitudinal y
+donde $(\delta^{\parallel}_t, \delta^{\perp}_t)$ son las componentes longitudinal y
 lateral del desplazamiento $\mathbf{p}_t - \mathbf{p}_{t-1}$ rotado al
 rumbo del robot. Al inicio del episodio el desplazamiento vale
 $(0, 0)$. Con el robot \texttt{GridRobotNotTurning} y el enmascarado
 activo, cada movimiento elegido se ejecuta, por lo que
-$(m^{\parallel}_t, m^{\perp}_t)$ codifica la acción previa $a_{t-1}$.
+$(\delta^{\parallel}_t, \delta^{\perp}_t)$ codifica la acción previa $a_{t-1}$.
 Se trata, por tanto, de una memoria de un único paso incorporada a la
 observación, que en adelante se denomina \textit{memoria implícita}.
 
@@ -471,7 +484,7 @@ la observación ampliada de la Sección~\ref{sec:obs_memoria}; la de salida
 se ajusta a la cardinalidad del espacio de acciones ($|\mathcal{A}| = 4$
 en todos los experimentos). Para que la comparación entre algoritmos no
 dependa del aproximador, DQN y PPO comparten la misma red
-(\texttt{SimpleQNetwork}), que en DQN estima $Q(s,\cdot)$ y en PPO
+(\texttt{SimpleQNetwork}), que en DQN estima $Q(\mathbf{o},\cdot)$ y en PPO
 produce los \textit{logits} de la política. Todas las capas usan la
 inicialización por defecto de PyTorch. Las arquitecturas se resumen en la
 Tabla~\ref{tab:arquitectura_redes}.
@@ -481,9 +494,9 @@ Tabla~\ref{tab:arquitectura_redes}.
     \caption[Arquitecturas de red neuronal]{Arquitecturas de red neuronal
     empleadas en los experimentos. \texttt{SimpleQNetwork} actúa como red
     $Q$ en DQN y como red de política en PPO; \texttt{ValueNetwork} es el
-    crítico $V(s)$ de PPO. Las redes recurrentes solo se emplean en la
+    crítico $V(\mathbf{o})$ de PPO. Las redes recurrentes solo se emplean en la
     variante \texttt{RecurrentPPOAgent} de la
-    Sección~\ref{sec:ppo_lstm}.}
+    Sección~\ref{sec:ppo_lstm}. Fuente: Realización propia.}
     \label{tab:arquitectura_redes}
     \begin{tabular}{llcl}
         \toprule
@@ -495,7 +508,7 @@ Tabla~\ref{tab:arquitectura_redes}.
         \midrule
         \texttt{ValueNetwork}   & Entrada & $D_{\text{obs}}$ & --- \\
         (crítico PPO)           & Ocultas 1 y 2 (Lineal) & $64$ & ReLU \\
-                                & Salida (Lineal) & $1$ & --- \ ($V(s)$) \\
+                                & Salida (Lineal) & $1$ & --- \ ($V(\mathbf{o})$) \\
         \midrule
         \texttt{RecurrentGRUPolicy} & Entrada (Lineal) & $40$ & ReLU \\
         y \texttt{RecurrentGRUValue} & GRU & $40$ & --- \\
