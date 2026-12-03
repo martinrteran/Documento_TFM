@@ -144,13 +144,15 @@ información.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.85\linewidth]{imagenes/TFM_Control}
+    \input{imagenes/tikz/arquitectura-control}
     \caption[Arquitectura de control DRL]{Arquitectura de control por
     aprendizaje por refuerzo profundo. El entorno (\texttt{BaseGridEnv})
-    compone mapa, robot y sensor LiDAR, calcula la señal de recompensa a
-    partir del contrato \texttt{RewardFunction} y entrega $(\mathbf{o}_t, r_t)$ al
-    agente. El agente elige $a_t$ con su política y, al final del episodio,
-    actualiza sus redes a partir de las transiciones almacenadas. Fuente: Realización propia.}
+    compone mapa (\texttt{GridMap}), robot y sensor LiDAR, calcula la
+    señal de recompensa a partir del contrato \texttt{RewardFunction} y
+    entrega $(\mathbf{o}_t, r_t)$ al agente. El agente elige $a_t$ con su
+    política y actualiza sus redes a partir de las transiciones
+    almacenadas en su \textit{buffer} o \textit{rollout}. Fuente:
+    Realización propia.}
     \label{fig:tfmcontrol}
 \end{figure}
 

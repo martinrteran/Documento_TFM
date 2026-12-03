@@ -27,6 +27,7 @@ try {
         "cinematica-diferencial" = "Cinematica_Diferencial"
         "cinematica-ackermann"   = "Cinematica_Ackermann"
         "ciclo-rl"               = "Ciclo_RL"
+        "arquitectura-control"   = "Arquitectura_Control"
     }
     foreach ($fig in $figurasXY.Keys) {
         $job = $figurasXY[$fig]

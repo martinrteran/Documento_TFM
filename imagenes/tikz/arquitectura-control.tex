@@ -1,0 +1,60 @@
+% Arquitectura de control por aprendizaje por refuerzo profundo.
+% Notación de la metodología (3.materiales_y_metodos.tex): observación o_t
+% (eq:obs) con sectores (r^(k), phi^(k)) y meta (d_goal, psi_goal),
+% recompensa r_t, acción a_t y posición p_{t+1}.
+% Fuente editable alternativa (draw.io): imagenes/TFM_Control.drawio.
+\begin{tikzpicture}[>=latex, thick, font=\footnotesize,
+        cont/.style={draw, rounded corners=8pt, line width=1pt},
+        caja/.style={draw, rounded corners=3pt, fill=white, align=center,
+            inner sep=3pt, minimum height=0.9cm},
+        flujo/.style={->, line width=0.9pt},
+        etiq/.style={font=\scriptsize, inner sep=1.5pt}]
+    % ---------------- Contenedores ----------------
+    \draw[cont, draw=green!40!black, fill=green!4] (0,0) rectangle (10.3,8.2);
+    \node[font=\normalsize\bfseries, text=green!40!black, anchor=north] at (5.15,8.1)
+        {Entorno \textmd{(\texttt{BaseGridEnv})}};
+    \draw[cont, draw=blue!45!black, fill=blue!4] (10.8,0) rectangle (16.4,6.0);
+    \node[font=\normalsize\bfseries, text=blue!45!black, anchor=north] at (13.6,5.9)
+        {Agente DRL \textmd{(DQN, PPO)}};
+    % ---------------- Entorno: columna izquierda ----------------
+    \node[caja, minimum width=3.6cm] (mapa) at (2.05,6.8) {Mapa (\texttt{GridMap})};
+    \draw[densely dashed, rounded corners=4pt, gray!70!black] (0.25,3.2) rectangle (3.85,5.9);
+    \node[font=\scriptsize, text=gray!50!black, anchor=north west] at (0.3,5.88) {Percepción};
+    \node[caja, minimum width=3.3cm] (lidar) at (2.05,4.95) {LiDAR (\texttt{GridLidar})\\ $N_{\text{sec}}$ sectores};
+    \node[caja, minimum width=3.3cm] (meta) at (2.05,3.85) {Meta $\mathbf{p}_g$\\ (coordenadas polares)};
+    \node[caja, minimum width=3.8cm, fill=gray!8] (robot) at (2.05,1.3)
+        {Módulo de ejecución\\ (\texttt{GridRobotNotTurning})};
+    % ---------------- Entorno: columna derecha ----------------
+    \node[caja, minimum width=4.6cm, minimum height=1.1cm] (obs) at (7.7,4.75)
+        {\textbf{Vector de observación} $\mathbf{o}_t$\\ dimensión $2N_{\text{sec}}+2$};
+    \node[caja, minimum width=4.6cm, minimum height=2.4cm] (rec) at (7.7,1.9) {};
+    \node[anchor=north, align=center] at ([yshift=-2pt]rec.north)
+        {\textbf{Función de recompensa} $r_t$\\ (\texttt{RewardFunction})};
+    \node[anchor=south, align=left, font=\scriptsize] at ([yshift=4pt]rec.south)
+        {\textcolor{green!40!black}{$+$ progreso y llegada a la meta}\\
+         \textcolor{red!60!black}{$-$ coste por paso y proximidad}\\
+         \textcolor{red!60!black}{$-$ colisión}};
+    % ---------------- Flujos internos del entorno ----------------
+    \draw[flujo] (mapa) -- node[etiq, right] {ocupación} (2.05,5.9);
+    \draw[flujo] (robot) -- node[etiq, right] {$\mathbf{p}_{t+1}$} (2.05,3.2);
+    \draw[flujo] (lidar.east |- 0,5.0) -- node[etiq, above] {$r^{(k)}, \phi^{(k)}$} (obs.west |- 0,5.0);
+    \draw[flujo] (meta.east |- 0,4.25) -- node[etiq, below] {$d_{\text{goal}}, \psi_{\text{goal}}$} (obs.west |- 0,4.25);
+    \draw[flujo] (obs.south) -- node[etiq, right] {$d_{\min}$, $d_{\text{goal}}$} (rec.north);
+    \draw[flujo] (robot.east) -- node[etiq, above, align=center] {fin del\\ episodio} (rec.west |- robot.east);
+    % ---------------- Agente ----------------
+    \node[caja, minimum width=4.4cm] (inf) at (13.6,4.75) {\textbf{Inferencia}\\ acción a partir de $\mathbf{o}_t$};
+    \node[caja, minimum width=4.4cm, fill=blue!10] (red) at (13.6,3.3) {\textbf{Redes neuronales}\\ (MLP: política, $Q$ o $V$)};
+    \node[caja, minimum width=4.4cm] (ent) at (13.6,1.85) {\textbf{Entrenamiento}\\ (\textit{buffer} o \textit{rollout})};
+    \draw[flujo] (red) -- node[etiq, right] {parámetros} (inf);
+    \draw[flujo] (ent) -- node[etiq, right] {actualiza} (red);
+    % ---------------- Entre entorno y agente ----------------
+    \draw[flujo] (obs.east) -- node[etiq, above, pos=0.3] {$\mathbf{o}_t$} (inf.west);
+    \fill (10.55,4.75) circle (1.6pt);
+    \draw[flujo] (10.55,4.75) |- ([yshift=6pt]ent.west);
+    \draw[flujo] (rec.east |- 0,1.63) -- node[etiq, below, pos=0.35] {$r_t$} (ent.west |- 0,1.63);
+    % acción: del agente al robot por debajo de los contenedores
+    \draw[flujo, blue!45!black] (inf.east) -- (16.15,4.75) -- (16.15,-0.55)
+        -- node[etiq, font=\footnotesize, above, pos=0.45, text=blue!45!black]
+            {acción discreta $a_t \in \{0, \dots, |\mathcal{A}|-1\}$} (2.05,-0.55)
+        -- (robot.south);
+\end{tikzpicture}
