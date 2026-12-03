@@ -6,6 +6,7 @@
 % Para quitarla basta con comentar o borrar esa línea. Ningún otro capítulo
 % hace referencia a esta subsección, por lo que el documento sigue siendo
 % coherente sin ella. Las citas que solo se usan aquí (hochreiter1997long,
+% gers2000learning, greff2017lstm,
 % cho2014learning, werbos1990backpropagation, hausknecht2015deep) dejan de
 % aparecer en la bibliografía automáticamente.
 % Formato: un párrafo por línea, como fundamentos_teoricos.tex.
@@ -20,7 +21,7 @@ En su forma más simple, una RNN actualiza en cada instante su estado oculto $\m
 \end{equation}
 donde las matrices de pesos $\mathbf{W}_x$, $\mathbf{W}_h$ y $\mathbf{W}_y$ y los sesgos se comparten entre todos los instantes de tiempo. El estado oculto se inicializa habitualmente a cero al comienzo de cada secuencia. Para entrenar la red, la secuencia se desenrolla en el tiempo, de modo que la RNN equivale a una red profunda con una capa por instante, y el gradiente se propaga hacia atrás a través de todos los pasos; este procedimiento se conoce como retropropagación a través del tiempo (BPTT, \textit{Backpropagation Through Time}) \citep{werbos1990backpropagation}. En la práctica, la secuencia se trocea en fragmentos de longitud fija y el gradiente solo se propaga dentro de cada fragmento.
 
-El inconveniente de la RNN simple es que, al multiplicar repetidamente por $\mathbf{W}_h$, el gradiente tiende a desvanecerse o a crecer sin control a lo largo de secuencias largas, lo que impide aprender dependencias lejanas en el tiempo. Las arquitecturas con puertas mitigan este problema controlando qué información se conserva y qué información se sobrescribe. La memoria a corto y largo plazo (LSTM, \textit{Long Short-Term Memory}) introduce una celda de memoria separada y tres puertas \citep{hochreiter1997long}. La unidad recurrente con puertas (GRU, \textit{Gated Recurrent Unit}) simplifica este esquema a dos puertas y un único estado \citep{cho2014learning}:
+El inconveniente de la RNN simple es que, al multiplicar repetidamente por $\mathbf{W}_h$, el gradiente tiende a desvanecerse o a crecer sin control a lo largo de secuencias largas, lo que impide aprender dependencias lejanas en el tiempo. Las arquitecturas con puertas mitigan este problema controlando qué información se conserva y qué información se sobrescribe. La memoria a corto y largo plazo (LSTM, \textit{Long Short-Term Memory}) introduce una celda de memoria separada con puertas de entrada y de salida \citep{hochreiter1997long}, a las que posteriormente se añadió una puerta de olvido \citep{gers2000learning, greff2017lstm}. La unidad recurrente con puertas (GRU, \textit{Gated Recurrent Unit}) simplifica este esquema a dos puertas y un único estado \citep{cho2014learning}:
 \begin{equation}
 \begin{aligned}
     \mathbf{z}_t &= \sigma\left( \mathbf{W}_z \mathbf{x}_t + \mathbf{U}_z \mathbf{h}_{t-1} + \mathbf{b}_z \right), \\

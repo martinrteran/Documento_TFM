@@ -244,8 +244,12 @@ problemas parcialmente observables. Además, \citet{singh1994learning}
 muestran que, en un POMDP, una política estocástica sin memoria puede
 superar a cualquier política determinista sin memoria, lo que anticipa
 diferencias entre evaluar una política aprendida de forma voraz o
-muestreando sus acciones. En este trabajo se comparan dos formas de
-memoria: una política recurrente con GRU y una memoria implícita mínima,
+muestreando sus acciones. Trabajos posteriores estudian esta propiedad con
+herramientas geométricas y confirman que una política óptima sin memoria
+puede requerir ser estocástica
+\citep{montufar2015geometry,muller2022geometry}. En este trabajo se comparan
+dos formas de memoria: una política recurrente con GRU y una memoria
+implícita mínima,
 que amplía la observación con el último desplazamiento del robot y, por
 tanto, con la acción previa $a_{t-1}$.
 
