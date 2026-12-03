@@ -1,5 +1,5 @@
 # Genera los PNG de las figuras TikZ (escena POMDP y modelos cinemáticos),
-# cada una con ejes c/f (columna/fila) y x/y.
+# cada una con ejes c/r y x/y.
 # Uso, desde la raíz del documento:  powershell -File imagenes\tikz\generar_png.ps1
 $raiz = Resolve-Path "$PSScriptRoot\..\.."
 $tmp = Join-Path $env:TEMP "tfm_tikz_png"
@@ -9,7 +9,7 @@ $figuras = @{
     "cinematica-sin-giro" = "Cinematica_SinGiro"
     "cinematica-con-giro" = "Cinematica_ConGiro"
 }
-$ejes = @(@{ h = "c"; v = "f"; sufijo = "cf" }, @{ h = "x"; v = "y"; sufijo = "xy" })
+$ejes = @(@{ h = "c"; v = "r"; sufijo = "cr" }, @{ h = "x"; v = "y"; sufijo = "xy" })
 Push-Location $raiz
 try {
     foreach ($fig in $figuras.Keys) {

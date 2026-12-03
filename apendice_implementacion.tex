@@ -81,7 +81,7 @@ En consecuencia, la actualización utiliza transiciones generadas por
 políticas antiguas. El objetivo recortado de PPO atenúa, pero no
 elimina, los efectos de esta discrepancia: el cociente de
 probabilidades $\rho_t(\theta)$ puede alejarse rápidamente del rango
-$[1-\varepsilon_{\text{clip}}, 1+\varepsilon_{\text{clip}}]$, lo que satura la pérdida y limita el
+$[1-\varepsilon, 1+\varepsilon]$, lo que satura la pérdida y limita el
 tamaño efectivo del paso. Esta limitación se discute en la
 Sección~\ref{sec:discusion}.
 
@@ -112,7 +112,7 @@ configuración original lo indicaba.
 
 \section{Métricas registradas en TensorBoard}\label{apendice:tensorboard}
 El bucle de entrenamiento utiliza un \texttt{SummaryWriter} por agente
-y registra, por episodio, el conjunto homogéneo de métricas del
+y registra, por episodio, el conjunto homogéneo de métricas de la
 Tabla~\ref{tab:tensorboard_tags}. El uso de las mismas etiquetas para
 DQN y PPO permite comparar entre familias algorítmicas con los
 \textit{scripts} auxiliares \texttt{scripts/plot\_runs.py} y

@@ -59,9 +59,9 @@ $\langle \mathcal{S}, \mathcal{A}, T, R, \Omega, O, \gamma \rangle$
         s_t = (\mathbf{x}_t,\, \mathcal{M},\, \mathbf{p}_g)
         \ \ \text{(con giro)},
     \end{equation}
-    donde $\mathbf{p}_t = (c_t, f_t)$ es la posición del robot en el
+    donde $\mathbf{p}_t = (c_t, r_t)$ es la posición del robot en el
     modelo sin giro (\texttt{GridRobotNotTurning}) y
-    $\mathbf{x}_t = (c_t, f_t, \psi_t)$ su pose en el modelo con giro
+    $\mathbf{x}_t = (c_t, r_t, \psi_t)$ su pose en el modelo con giro
     (\texttt{GridRobot}), que incluye la orientación
     (Sección~\ref{sec:cinematica}). El mapa y la meta se eligen al
     comienzo de cada episodio y permanecen constantes durante él, de modo
@@ -188,7 +188,7 @@ sin alterar la semántica de la tasa de éxito.
 \section{Modelo cinemático del AGV sobre rejilla}\label{sec:cinematica}
 El vehículo opera sobre una cuadrícula discreta de celda fija
 $\Delta_{\text{cell}} = 10$ unidades de simulación. La pose se expresa en
-coordenadas enteras $\mathbf{p}_t = (c_t, f_t) \in \mathbb{Z}^2$ (columna y
+coordenadas enteras $\mathbf{p}_t = (c_t, r_t) \in \mathbb{Z}^2$ (columna y
 fila; el origen está en la esquina superior izquierda del mapa y las filas
 crecen hacia abajo). Se definen dos modelos cinemáticos discretos
 alternativos.
@@ -196,7 +196,7 @@ alternativos.
 \subsection{Modelo con giro y avance (\texttt{GridRobot})}
 El robot mantiene una orientación interna
 $\psi_t \in \{0^\circ, 90^\circ, 180^\circ, 270^\circ\}$ (N, O, S, E), y
-el estado se amplía a $\mathbf{x}_t = (c_t, f_t, \psi_t)$. La transición
+el estado se amplía a $\mathbf{x}_t = (c_t, r_t, \psi_t)$. La transición
 dado $a_t \in \{0, 1, 2\}$ es:
 \begin{equation}
     \mathbf{x}_{t+1} = \mathbf{x}_t + \mathbf{f}(\mathbf{x}_t, a_t), \qquad
@@ -228,7 +228,7 @@ el estado del robot en la rejilla de la figura~\ref{fig:pomdp_escena}.
     \input{imagenes/tikz/cinematica-con-giro}
     \caption[Acciones del modelo con giro]{Acciones del modelo con giro
     (\texttt{GridRobot}) y estado resultante, partiendo en todos los casos
-    del estado $(c_t, f_t, \psi_t)$ con el robot orientado hacia la
+    del estado $(c_t, r_t, \psi_t)$ con el robot orientado hacia la
     derecha. El robot sombreado y la flecha discontinua indican el estado
     previo. Avanzar desplaza el robot a la celda frontal sin cambiar su
     orientación; los giros cambian la orientación sin desplazarlo. Si la
@@ -239,7 +239,7 @@ el estado del robot en la rejilla de la figura~\ref{fig:pomdp_escena}.
 
 \subsection{Modelo sin giro con desplazamiento cardinal (\texttt{GridRobotNotTurning})}
 Para este modelo la orientación es constante ($\psi = 0$) y el estado se
-reduce a la posición cartesiana $\mathbf{p}_t = (c_t, f_t)\in\mathbb{Z}^2$.
+reduce a la posición cartesiana $\mathbf{p}_t = (c_t, r_t)\in\mathbb{Z}^2$.
 La ecuación de movimiento adopta la forma matricial
 \begin{equation}
     \mathbf{p}_{t+1} = \mathbf{p}_t + \mathbf{M}\, \mathbf{e}_{a_t},
@@ -265,9 +265,9 @@ acción.
     \input{imagenes/tikz/cinematica-sin-giro}
     \caption[Acciones del modelo sin giro]{Acciones del modelo sin giro
     (\texttt{GridRobotNotTurning}) y estado resultante a partir de la
-    posición $(c_t, f_t)$. Cada acción desplaza el robot a una de las
+    posición $(c_t, r_t)$. Cada acción desplaza el robot a una de las
     cuatro celdas vecinas (en discontinuo); como las filas crecen hacia
-    abajo, moverse al norte reduce $f_t$. La acción que conduce a una celda
+    abajo, moverse al norte reduce $r_t$. La acción que conduce a una celda
     ocupada (en rojo) provoca una colisión y el robot permanece en su
     posición. Fuente: Realización propia.}
     \label{fig:cinematica_sin_giro}
@@ -338,12 +338,12 @@ $\mathbf{p}_g$, el entorno calcula la distancia euclídea
 $d_{\text{goal}} = \lVert \mathbf{p}_g - \mathbf{p}_t \rVert_2$ y el
 rumbo relativo al heading del robot
 \begin{equation}
-    \psi_{\text{goal}} = \mathrm{wrap}\Big(\,\mathrm{atan2}(-\Delta f,\, \Delta c)
+    \psi_{\text{goal}} = \mathrm{wrap}\Big(\,\mathrm{atan2}(-\Delta r,\, \Delta c)
     - \psi_t\,\Big) \in (-\pi, \pi],
 \end{equation}
-con $(\Delta c, \Delta f) = \mathbf{p}_g - \mathbf{p}_t$ y
+con $(\Delta c, \Delta r) = \mathbf{p}_g - \mathbf{p}_t$ y
 $\mathrm{wrap}(\cdot)$ el envoltorio al intervalo $(-\pi, \pi]$. El signo
-negativo en $\Delta f$ compensa que las filas crecen hacia abajo, de modo
+negativo en $\Delta r$ compensa que las filas crecen hacia abajo, de modo
 que la convención angular coincide con la del LiDAR (antihoraria, con el
 cero alineado con el heading del robot). Esta elección de convención
 unifica el frame egocéntrico de LiDAR y meta, y corrige un espejado que
@@ -563,7 +563,7 @@ La optimización de política próxima (PPO) maximiza el objetivo recortado
 \begin{equation}
     \mathcal{L}^{\text{CLIP}}(\theta) =
     \hat{\mathbb{E}}_t\!\left[\min\!\big(\rho_t(\theta)\,\hat{A}_t,\;
-    \mathrm{clip}(\rho_t(\theta),\,1-\varepsilon_{\text{clip}},\,1+\varepsilon_{\text{clip}})\,\hat{A}_t\big)\right],
+    \mathrm{clip}(\rho_t(\theta),\,1-\varepsilon,\,1+\varepsilon)\,\hat{A}_t\big)\right],
 \end{equation}
 con el cociente de probabilidades
 $\rho_t(\theta) = \pi_\theta(a_t\mid \mathbf{o}_t) / \pi_{\theta_{\text{old}}}(a_t\mid \mathbf{o}_t)$
