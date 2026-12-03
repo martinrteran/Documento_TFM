@@ -1,0 +1,19 @@
+% Ciclo agente-entorno del aprendizaje por refuerzo.
+% Notación de la sección de fundamentos de RL (fundamentos_teoricos.tex):
+% estado s_t, acción a_t, recompensa R_{t+1}, política pi(a_t | s_t),
+% transición P(s_{t+1} | s_t, a_t) y recompensa R(s_t, a_t, s_{t+1}).
+\begin{tikzpicture}[>=latex, thick,
+        caja/.style={draw, rounded corners=3pt, minimum width=4.6cm,
+            minimum height=1.45cm, align=center},
+        etiq/.style={font=\small, align=center, inner sep=2pt}]
+    % Bloques
+    \node[caja, draw=blue!45!black, fill=blue!8] (agente) at (0,2.7)
+        {\textbf{\color{blue!45!black}Agente}\\[1pt] Política $\pi(a_t \mid s_t)$};
+    \node[caja, draw=green!40!black, fill=green!8, minimum height=1.8cm] (entorno) at (0,0)
+        {\textbf{\color{green!40!black}Entorno}\\[1pt] $P(s_{t+1} \mid s_t, a_t)$\\ $R(s_t, a_t, s_{t+1})$};
+    % Acción: del agente al entorno, por la derecha
+    \draw[->] (agente.east) -- ++(1.4,0) |- node[etiq, pos=0.25, right] {Acción\\ $a_t$} (entorno.east);
+    % Estado (lazo interior) y recompensa (lazo exterior): del entorno al agente
+    \draw[->] ([yshift=5pt]entorno.west) -- ++(-0.9,0) |- node[etiq, pos=0.25, right] {Estado\\ $s_{t+1}$} ([yshift=-5pt]agente.west);
+    \draw[->] ([yshift=-5pt]entorno.west) -- ++(-2.3,0) |- node[etiq, pos=0.25, left] {Recompensa\\ $R_{t+1}$} ([yshift=5pt]agente.west);
+\end{tikzpicture}

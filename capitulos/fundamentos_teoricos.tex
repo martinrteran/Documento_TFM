@@ -5,10 +5,9 @@ En este capítulo se presentan los fundamentos teóricos necesarios para compren
 El Aprendizaje por Refuerzo (RL, por sus siglas en inglés, \textit{Reinforcement Learning}) constituye un área de la inteligencia artificial y del aprendizaje automático enfocado en cómo un agente autónomo puede aprender a tomar decisiones secuenciales óptimas interactuando dinámicamente con un entorno estocástico mediante un proceso de ensayo y error \citep{shakya2023reinforcement}. A diferencia de otros paradigmas de aprendizaje, en RL el agente no es guiado por un conjunto de datos etiquetados de antemano; en su lugar, aprende a asociar sus acciones con recompensas o penalizaciones escalares proporcionadas por el entorno como retroalimentación inmediata, con el fin de reforzar los comportamientos deseables y desincentivar los perjudiciales \citep{murphy2025reinforcement}. Este ciclo interactivo continuo se ilustra de manera simplificada en la Figura~\ref{fig:v0_rl_esquema}, donde se muestra la retroalimentación clásica entre las acciones del agente y las respuestas de estado y recompensa del entorno.
 
 \begin{figure}[htbp]
-    \centering % TODO
-    %\includegraphics[width=0.7\textwidth]{imagenes/Clasico_RL.jpg}
-    \includegraphics[width=0.7\textwidth]{imagenes/ciclo_agente_entorno_rl.png}
-    \caption{Ciclo clásico de interacción Agente-Entorno en el marco del Aprendizaje por Refuerzo (RL). Fuente: Realización propia}
+    \centering
+    \input{imagenes/tikz/ciclo-rl}
+    \caption[Ciclo agente-entorno del aprendizaje por refuerzo]{Ciclo clásico de interacción agente-entorno en el marco del aprendizaje por refuerzo (RL). Fuente: Realización propia.}
     \label{fig:v0_rl_esquema}
 \end{figure}
 

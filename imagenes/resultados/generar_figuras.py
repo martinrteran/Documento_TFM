@@ -332,8 +332,8 @@ fig.tight_layout(); fig.savefig(OUT / "ppo_estandar_entropia_kl.pdf"); plt.close
 groups = ["31", "35", "40", "41", "42", "43"]
 gcol = {"31": "#264653", "35": "#e76f51", "40": "#2a9d8f", "41": "#e9c46a", "42": "#7b5ea7", "43": "#8d99ae"}
 cats = [m for m, _ in MAPS_EVAL] + ["total"]
-clab = [l for _, l in MAPS_EVAL] + ["Total"]
-fig = plt.figure(figsize=(W, 4.6))
+clab = [l.replace(" ", "\n", 1) for _, l in MAPS_EVAL] + ["Total"]  # dos líneas: no se pisan
+fig = plt.figure(figsize=(W, 5.4))
 gs = fig.add_gridspec(2, 3, height_ratios=[1, 1], width_ratios=[1, 1, 0.75])
 ax_g = fig.add_subplot(gs[0, :]); ax_s = fig.add_subplot(gs[1, :2]); ax_l = fig.add_subplot(gs[1, 2])
 wbar = 0.13
@@ -353,12 +353,12 @@ for k, t in enumerate(groups):
 for ax, title in [(ax_g, "Evaluación greedy"), (ax_s, "Evaluación sampled")]:
     ax.set_xticks(np.arange(len(cats))); ax.set_xticklabels(clab); ax.set_ylim(50, 101)
     ax.set_ylabel("Éxito (%)"); ax.set_title(title)
-ax_l.set_xticks([0, 1]); ax_l.set_xticklabels(["Greedy", "Sampled"]); ax_l.set_ylabel("Bucles por 1000 episodios")
+ax_l.set_xticks([0, 1]); ax_l.set_xticklabels(["Greedy", "Sampled"]); ax_l.set_ylabel("Bucles por\n1000 episodios")
 ax_l.set_title("Bucles")
 h, l = ax_g.get_legend_handles_labels()
-fig.legend(h, l, loc="lower center", ncol=6, bbox_to_anchor=(0.5, -0.01), frameon=False, fontsize=7.5,
-           handlelength=1.2, columnspacing=1.0)
-fig.tight_layout(rect=(0, 0.05, 1, 1)); fig.savefig(OUT / "resumen_evaluacion.pdf"); plt.close(fig)
+fig.legend(h, l, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.01), frameon=False, fontsize=8,
+           handlelength=1.5, columnspacing=1.5)
+fig.tight_layout(rect=(0, 0.08, 1, 1)); fig.savefig(OUT / "resumen_evaluacion.pdf"); plt.close(fig)
 
 # ---------------------------------------------------------------------------
 # Figura 9: resumen de entrenamiento de los seis grupos
